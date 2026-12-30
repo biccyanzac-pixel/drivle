@@ -1,0 +1,771 @@
+/* The house base (colours, font, page, masthead, motion tokens) comes from the jacob.gg kit, loaded first.
+   Components below are copied from Stretchle; the game parts (preview map, race screen, HUD, car) are at the end. */
+
+/* No grey tap flash on phones: every control below has its own :active feedback instead. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* --- cards --- */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
+}
+
+.card[aria-busy="true"] .prompt {
+  opacity: 0.5;
+}
+
+.card-top {
+  display: flex;
+  flex-wrap: wrap; /* "Factle #12 · 2026-10-12 (played later)" and the countdown share 320 px */
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+#daynum {
+  color: var(--accent);
+}
+
+.challenge-label {
+  margin-bottom: 0.35rem;
+}
+
+.prompt {
+  margin: 0;
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.hint {
+  margin: 0.6rem 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.hint a {
+  color: var(--accent);
+}
+
+/* --- form --- */
+
+.play {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+input[type="text"],
+textarea {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  resize: vertical;
+  font-size: max(16px, 1em); /* 16px or more, so iOS doesn't zoom into the field */
+}
+
+input[type="text"]:focus-visible,
+textarea:focus-visible,
+.submit:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.counter {
+  align-self: flex-end;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.counter.near {
+  color: var(--bad);
+}
+
+.submit {
+  padding: 0.85rem 1rem;
+  font: inherit;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: #fff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: filter var(--jgg-t-hover, 150ms) ease, opacity var(--jgg-t-hover, 150ms) ease, transform 80ms var(--jgg-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .submit:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+}
+
+.submit:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: var(--jgg-t-hover, 150ms), var(--jgg-t-hover, 150ms), var(--jgg-t-press, 120ms);
+}
+
+.submit:disabled {
+  cursor: progress;
+  opacity: 0.85;
+}
+
+.spinner {
+  display: none;
+  width: 0.95em;
+  height: 0.95em;
+  margin-left: 0.55em;
+  vertical-align: -0.12em;
+  border: 2px solid rgb(255 255 255 / 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+}
+
+.submit.busy .spinner {
+  display: inline-block;
+}
+
+.fineprint {
+  margin: 0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.error {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.88rem;
+  color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent);
+  border-radius: 10px;
+  overflow-wrap: anywhere; /* server messages can carry long URLs */
+}
+
+.score {
+  margin: 0.15rem 0 0;
+  font-size: clamp(3.75rem, 18vw, 5.5rem);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  /* The score counts up once a frame: keep that relayout inside this box (one line, line-height 1 = 1em tall). */
+  height: 1em;
+  contain: size layout;
+}
+
+.score.good {
+  color: var(--good);
+}
+
+.score.bad {
+  color: var(--bad);
+}
+/* --- leaderboard --- */
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(1.75rem, max-content) minmax(0, 1fr) auto; /* ranks of 1000+ */
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.65rem;
+  border-radius: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.row:first-child {
+  border-top: 0;
+}
+
+.row.me {
+  background: var(--accent-soft);
+  border-top-color: transparent;
+}
+
+.row-rank {
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.row.me .row-rank {
+  color: var(--accent);
+}
+
+.row-main {
+  min-width: 0;
+}
+
+.row-name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row-score {
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+}
+
+.row-gap {
+  text-align: center;
+  color: var(--muted);
+  padding: 0.25rem 0;
+  letter-spacing: 0.3em;
+}
+
+.board-empty {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+/* --- footer --- */
+
+.footer {
+  text-align: center;
+}
+
+.footer p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.board-note {
+  margin: 0.9rem 0 0;
+  overflow-wrap: anywhere;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* Belt-and-braces: guarantee [hidden] always wins regardless of any later
+   rule's specificity tie in the cascade (observed: the native UA default for
+   [hidden] can lose a same-specificity tie-break against an author class
+   selector that comes later in the stylesheet). */
+[hidden] {
+  display: none !important;
+}
+.riddle-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+/* --- attempts (3-per-day, scored as an average) --------------------------- */
+
+.attempts-note {
+  margin: 0.4rem 0 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+.playing-as {
+  margin: 0;
+  overflow-wrap: anywhere; /* names shared from other games aren't cut to 20 */
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.attempts {
+  margin-top: 1.5rem;
+}
+
+#daily-score-caption {
+  margin-top: 0;
+}
+.attempts-done {
+  margin: 1.1rem 0 0;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+  background: var(--surface-2);
+  border-radius: 10px;
+  text-align: center;
+}
+/* --- archive (replay a past day) ----------------------------------------- */
+
+.archive-note {
+  margin: 0.5rem 0 1rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.archive-picker {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.archive-browse {
+  background: var(--accent);
+  color: #fff; /* same as .submit: #111 on the accent was hard to read in light mode */
+  border: none;
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: transform 80ms var(--jgg-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.archive-browse:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: var(--jgg-t-press, 120ms);
+}
+
+.archive-list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 16rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.archive-list-item {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  font: inherit;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .archive-list-item:hover {
+    border-color: var(--accent);
+  }
+}
+
+.archive-list-item:active {
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface-2)); /* the row's own background is --surface-2 */
+}
+
+.archive-list-day {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.archive-list-prompt {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.archive-list-empty {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+a { color: var(--accent); }
+.round-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.timer {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.timer.low { color: var(--muted); }
+
+
+/* --- stretchle ----------------------------------------------------------------------------------- */
+
+/* Letter tiles: the chunk's letters sit on the accent, a found word's letters on the surface, so the chunk is
+   always visible inside the word. Text on the accent stays white in both themes. */
+:root {
+  --tile-ink: #fff;
+  --tile-x: color-mix(in srgb, var(--muted) 55%, var(--surface-2));
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.done-title {
+  margin: 0.2rem 0 0.4rem;
+}
+
+.answer-reveal {
+  margin: 0.6rem 0 0;
+  font-size: 0.95rem;
+}
+
+.answer-reveal a {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.answer-reveal .found {
+  color: var(--good);
+  font-weight: 650;
+}
+
+.sync-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.retry {
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--bad);
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  padding: 0.3rem 0.75rem;
+  cursor: pointer;
+  transition: transform 80ms var(--jgg-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.retry:active {
+  transform: scale(0.97);
+  transition-duration: var(--jgg-t-press, 120ms);
+}
+
+/* A leaderboard row's attempts as tiny bars: lengths against the longest possible, never words. */
+.mini {
+  display: inline-flex;
+  gap: 2px;
+  vertical-align: middle;
+}
+
+.mini i {
+  display: block;
+  width: 1.6rem;
+  height: 0.42rem;
+  border-radius: 2px;
+  background: var(--tile-x);
+  overflow: hidden;
+}
+
+.mini i::after {
+  content: "";
+  display: block;
+  width: calc(var(--p) * 100%);
+  height: 100%;
+  background: var(--accent);
+}
+
+.mini i.full::after {
+  background: var(--good);
+}
+
+.out-of {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.share {
+  width: 100%;
+  margin-top: 1.1rem;
+}
+
+.row-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.footer p + p {
+  margin-top: 0.35rem;
+}
+
+.footer a {
+  color: var(--muted);
+}
+
+/* Phone baseline (mobile-native): no double-tap zoom wait on controls, and a held finger never selects a label. */
+.submit, .archive-browse, .archive-list-item, .retry {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+
+/* --- motion (docs/motion-system.md in jacob.gg), with fallbacks because the kit loads with defer --- */
+
+@keyframes s-enter { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
+@keyframes s-fade { from { opacity: 0; } }
+
+.archive-list {
+  animation: s-enter var(--jgg-t-enter, 220ms) var(--jgg-ease-out, cubic-bezier(0.23, 1, 0.32, 1)) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .archive-list { animation: s-fade var(--jgg-t-exit, 160ms) ease backwards; }
+  .submit:active:not(:disabled),
+  .archive-browse:active:not(:disabled),
+  .retry:active {
+    transform: none;
+    opacity: 0.85;
+  }
+  .attempt-bar i { transition: none; }
+  .message, .message.show { transform: none; }
+}
+
+/* Inside a Play together room (the lobby's iframe): just the game, so the chunk, the input and the attempts fit
+   under the lobby's bar on a phone. The leaderboard and archive are a tap away outside the room. */
+.in-room .masthead, .in-room #board, .in-room #archive, .in-room .footer { display: none; }
+.in-room .shell { padding-top: 0.5rem; padding-bottom: 1rem; }
+.in-room .card { padding: 1rem; }
+.in-room .card-top { margin-bottom: 0.5rem; }
+
+/* ================================ Drivle ================================ */
+
+.route-line {
+  color: var(--muted);
+  margin: 0.35rem 0 0.9rem;
+  overflow-wrap: anywhere;
+}
+.route-line b { color: var(--text); font-weight: 600; }
+
+/* the map behind everything: a still preview on the intro and result, the whole screen in the race */
+.preview, .race-map {
+  position: relative;
+  overflow: hidden;
+  background: #e9e6df; /* the map's own land colour, so loading tiles don't flash */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.preview {
+  height: 220px;
+  border-radius: calc(var(--radius) - 4px);
+  border: 1px solid var(--border);
+  margin-bottom: 1rem;
+  pointer-events: none;
+}
+.preview.small { height: 180px; margin: 1rem 0; }
+.preview-wait {
+  z-index: 1;
+  position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 1rem; text-align: center;
+  color: #5b6170; font-size: 0.9rem;
+}
+.preview-wait[hidden] { display: none; }
+.map-gl { position: absolute; inset: 0; z-index: 0; }
+.map-gl canvas { outline: none; }
+.no-gl { background: #dcd8cf; }
+.trail { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.pin { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; z-index: 2; }
+.pin.finish svg { position: absolute; width: 30px; height: 41px; left: -15px; top: -40px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+.pin.start::after {
+  content: ''; position: absolute; width: 12px; height: 12px; left: -6px; top: -6px; border-radius: 50%;
+  background: #fff; border: 3px solid #3b7cf0; box-shadow: 0 1px 3px rgba(0,0,0,.35); box-sizing: border-box;
+}
+
+.how { margin: 0 0 0.8rem; padding-left: 1.1rem; color: var(--muted); line-height: 1.45; }
+.how li + li { margin-top: 0.3rem; }
+.how b { color: var(--text); }
+.kbd {
+  display: inline-block; padding: 0 0.4em; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2);
+  font-size: 0.85em; color: var(--text);
+}
+
+.side-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; margin-top: 1rem; }
+.link-btn {
+  appearance: none; background: none; border: 0; padding: 0.4rem 0; font: inherit; font-size: 0.92rem;
+  color: var(--accent); cursor: pointer; text-decoration: none; touch-action: manipulation;
+  transition: opacity var(--jgg-t-press, 120ms) ease;
+}
+.link-btn:active { opacity: 0.6; }
+.link-btn.again { display: block; margin: 0.75rem auto 0; }
+.link-btn[hidden] { display: none; }
+@media (hover: hover) and (pointer: fine) { .link-btn:hover { text-decoration: underline; } }
+
+.stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.5rem; margin: 1rem 0 0;
+}
+.stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 0.55rem 0.7rem; margin: 0; }
+.stat dt { color: var(--muted); font-size: 0.78rem; }
+.stat dd { margin: 0.1rem 0 0; font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+
+/* --- the race: the whole screen is the map --- */
+
+.racing, .racing body { overflow: hidden; overscroll-behavior: none; }
+.race {
+  position: fixed; inset: 0; z-index: 50; background: #e9e6df;
+  touch-action: none; overscroll-behavior: none;
+  -webkit-user-select: none; user-select: none;
+}
+.race[hidden] { display: none; }
+.race-map { position: absolute; inset: 0; touch-action: none; cursor: grab; }
+.race-map:active { cursor: grabbing; }
+
+.car { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; z-index: 3; }
+.car-body { position: absolute; width: 24px; height: 38px; left: -12px; top: -19px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+.car-body svg { width: 100%; height: 100%; display: block; }
+.car.small .car-body { width: 16px; height: 26px; left: -8px; top: -13px; }
+.puff {
+  position: absolute; left: 0; top: 0; width: 54px; height: 54px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.95) 0 35%, rgba(200,200,200,.6) 60%, transparent 70%);
+  transform: translate(-50%, -50%); pointer-events: none;
+}
+.race-map.crashed::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 5;
+  box-shadow: inset 0 0 60px rgba(220, 60, 40, .45);
+  animation: crash-flash 420ms ease-out forwards;
+}
+@keyframes crash-flash { from { opacity: 1; } to { opacity: 0; } }
+
+.arrow {
+  position: absolute; left: 0; top: 0; pointer-events: none; z-index: 4; will-change: transform;
+  transition: opacity 160ms ease;
+}
+.arrow.hide { opacity: 0; }
+.arrow-head {
+  position: absolute; width: 44px; height: 44px; left: -22px; top: -22px; border-radius: 50%;
+  background: rgba(232, 69, 60, .92); box-shadow: 0 2px 8px rgba(0,0,0,.35); display: grid; place-items: center;
+}
+.arrow-head svg { width: 22px; height: 22px; fill: #fff; }
+.arrow-dist {
+  position: absolute; left: 0; top: 26px; transform: translateX(-50%); white-space: nowrap;
+  background: rgba(20, 24, 34, .82); color: #fff; font-size: 0.75rem; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 6; pointer-events: none;
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;
+  padding: calc(env(safe-area-inset-top) + 0.6rem) calc(env(safe-area-inset-right) + 0.6rem) 0 calc(env(safe-area-inset-left) + 0.6rem);
+}
+.hud-box {
+  background: rgba(20, 24, 34, .86); color: #fff; border-radius: 14px; padding: 0.45rem 0.8rem;
+  box-shadow: 0 4px 14px rgba(0,0,0,.25); display: flex; flex-direction: column; min-width: 0;
+}
+.hud-time { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.hud-sub { font-size: 0.78rem; opacity: .8; font-variant-numeric: tabular-nums; }
+.hud-spins { flex-direction: row; align-items: center; gap: 0.35rem; font-weight: 800; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.hud-spin-ico { font-size: 1rem; }
+
+.race-banner {
+  position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); z-index: 7; pointer-events: none;
+  font-weight: 900; color: #fff; text-align: center; white-space: nowrap;
+  text-shadow: 0 2px 12px rgba(0,0,0,.45);
+}
+.race-banner:empty { display: none; }
+.race-banner.count { font-size: 5rem; }
+.race-banner.go { font-size: 4rem; color: #3ddc84; }
+.race-banner.warn { font-size: 1.4rem; color: #fff; background: rgba(214, 58, 44, .92); padding: 0.3rem 0.9rem; border-radius: 999px; text-shadow: none; top: 28%; }
+.race-banner.win { font-size: 1.7rem; background: rgba(20, 24, 34, .9); padding: 0.6rem 1.1rem; border-radius: 16px; text-shadow: none; }
+
+.race-tools {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; justify-content: space-between; align-items: flex-end;
+  padding: 0 calc(env(safe-area-inset-right) + 0.7rem) calc(env(safe-area-inset-bottom) + 1.4rem) calc(env(safe-area-inset-left) + 0.7rem);
+  pointer-events: none;
+}
+.tool {
+  pointer-events: auto; appearance: none; border: 0; font: inherit; font-weight: 700; cursor: pointer;
+  background: rgba(20, 24, 34, .86); color: #fff; border-radius: 999px; padding: 0.7rem 1.1rem; min-height: 44px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.25); touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none;
+  transition: transform var(--jgg-t-press, 120ms) var(--jgg-ease-out, ease-out), background-color 150ms ease;
+}
+.tool:active { transform: scale(0.97); }
+.tool.peek { background: #fff; color: #1b1f2a; }
+.tool.peek[aria-pressed="true"] { background: #3b7cf0; color: #fff; transform: scale(0.97); }
+.tool.danger { background: #d63a2c; }
+.tool:focus-visible { outline: 3px solid #3b7cf0; outline-offset: 2px; }
+.map-credit {
+  position: absolute; right: calc(env(safe-area-inset-right) + 4px); bottom: env(safe-area-inset-bottom); margin: 0; z-index: 5;
+  font-size: 10px; color: #333; background: rgba(255,255,255,.7); padding: 0 4px; border-radius: 4px 4px 0 0;
+}
+.map-credit a { color: inherit; }
+
+.confirm { position: absolute; inset: 0; z-index: 9; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 1rem; }
+.confirm[hidden] { display: none; }
+.confirm-box {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 1.2rem; max-width: 320px; width: 100%; box-shadow: var(--shadow);
+  animation: s-enter var(--jgg-t-enter, 220ms) var(--jgg-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+.confirm-title { font-weight: 800; margin: 0 0 0.3rem; }
+.confirm-text { color: var(--muted); margin: 0 0 1rem; }
+.confirm-row { display: flex; gap: 0.5rem; justify-content: flex-end; flex-wrap: wrap; }
+.confirm-row .tool:not(.danger) { background: var(--surface-2); color: var(--text); box-shadow: none; border: 1px solid var(--border); }
+
+@media (prefers-reduced-motion: reduce) {
+  .race-map.crashed::after { animation-duration: 1ms; }
+  .tool:active, .tool.peek[aria-pressed="true"] { transform: none; }
+  .confirm-box { animation: s-fade 160ms ease; }
+}
+
+.in-room .preview { height: 170px; }
+.in-room .how { font-size: 0.9rem; }

@@ -1,0 +1,14 @@
+name = "drivle-leaderboard"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+
+# The shared database (the free plan's D1 slots are all in use; Lettrle, Groupyle and Stretchle are in it too).
+# Drivle's tables are all named drivle_*; never touch another game's tables.
+[[d1_databases]]
+binding = "DB"
+database_name = "words-leaderboard"
+database_id = "b9b83eb0-a2e6-457d-b502-3fce699c390f"
+
+# Browser origins allowed to call this API (comma-separated).
+[vars]
+ALLOWED_ORIGINS = "https://biccyanzac-pixel.github.io"
