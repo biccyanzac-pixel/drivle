@@ -196,7 +196,7 @@ async function enterRace() {
   clearInterval(hudTimer);
   hudTimer = setInterval(tickHud, 100);
   tickHud();
-  if (resuming) { race.go(); setBanner(''); return; }
+  if (resuming) { race.go(); setBanner(''); flush(); return; }
   for (const n of ['3', '2', '1']) {
     setBanner(n, 'count');
     await sleep(reduced() ? 500 : 600);
